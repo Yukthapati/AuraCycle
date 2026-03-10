@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AuraCycle — Menstrual & Hormonal Health</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.8.0/Recharts.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ── Design tokens ── */
+:root {
+  --rouge:#c84b6e; --rouge-dim:#a33858; --rouge-glow:rgba(200,75,110,.18);
+  --rose-light:#f5c6d3; --rose-pale:#fdf2f5; --rose-ultra:#fff8fa;
+  --plum:#7c3aaa; --plum-dim:#5e2c80; --plum-glow:rgba(124,58,170,.15);
+  --plum-light:#d4b4f0; --plum-pale:#f7f0fd;
+  --amber:#c97d1b; --amber-pale:#fdf4e6;
+  --teal:#1d9e86; --teal-pale:#e6f7f4;
+  --ink:#160f22; --ink-mid:#362050; --ink-soft:#6b5880; --ink-muted:#9d8aaf;
+  --surface:#fefcff; --surface-2:#f9f4fd; --border:#ece5f5; --border-soft:#f3eef9;
+  --white:#ffffff;
+  --shadow-sm:0 1px 4px rgba(124,58,170,.08);
+  --shadow:0 4px 20px rgba(124,58,170,.10);
+  --shadow-lg:0 12px 48px rgba(124,58,170,.15);
+  --shadow-xl:0 24px 80px rgba(124,58,170,.18);
+  --r-sm:10px; --r:16px; --r-lg:24px; --r-xl:32px;
+  --font-display:'Cormorant Garamond',serif;
+  --font-body:'Outfit',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--surface);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:var(--font-display)}
+::selection{background:var(--plum-light);color:var(--plum-dim)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+
+/* ── Layout ── */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:260px;background:var(--ink);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:200;transition:transform .3s}
+.content{margin-left:260px;flex:1;min-height:100vh;background:var(--surface)}
+.page-body{padding:36px 40px;max-width:1200px}
+@media(max-width:900px){.sidebar{transform:translateX(-100%)}.content{margin-left:0}.page-body{padding:20px}}
+
+/* ── Sidebar ── */
+.sb-header{padding:28px 20px 20px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sb-brand{display:flex;align-items:center;gap:12px}
+.sb-logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--rouge),var(--plum));display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 16px var(--rouge-glow)}
+.sb-name{font-family:var(--font-display);font-size:22px;color:#fff;font-weight:600;letter-spacing:-.3px}
+.sb-tagline{font-size:10.5px;color:rgba(255,255,255,.35);letter-spacing:.8px;text-transform:uppercase;margin-top:1px}
+.sb-nav{padding:16px 10px;flex:1;overflow-y:auto}
+.sb-section-label{font-size:9.5px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.25);padding:10px 14px 6px;font-weight:600}
+.sb-item{width:100%;border:none;background:none;padding:10px 14px;border-radius:var(--r-sm);cursor:pointer;display:flex;align-items:center;gap:11px;font-family:var(--font-body);font-size:13.5px;font-weight:400;color:rgba(255,255,255,.55);transition:all .18s;text-align:left;margin-bottom:1px;position:relative}
+.sb-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.9)}
+.sb-item.active{background:linear-gradient(135deg,rgba(200,75,110,.22),rgba(124,58,170,.22));color:#fff;font-weight:600}
+.sb-item.active::before{content:'';position:absolute;left:0;top:20%;height:60%;width:3px;background:linear-gradient(var(--rouge),var(--plum));border-radius:0 3px 3px 0}
+.sb-icon{font-size:16px;width:22px;text-align:center;flex-shrink:0}
+.sb-badge{margin-left:auto;background:var(--rouge);color:#fff;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700}
+.sb-footer{padding:16px;border-top:1px solid rgba(255,255,255,.06)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-sm);background:rgba(255,255,255,.05);cursor:pointer;transition:background .2s}
+.sb-user:hover{background:rgba(255,255,255,.09)}
+.sb-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--rouge),var(--plum));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:14px;flex-shrink:0}
+.sb-uname{font-size:13px;color:#fff;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-uemail{font-size:10.5px;color:rgba(255,255,255,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-logout{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.3);cursor:pointer;font-size:14px;padding:4px;transition:color .2s;flex-shrink:0}
+.sb-logout:hover{color:var(--rouge)}
+
+/* ── Page headers ── */
+.page-header{margin-bottom:32px}
+.page-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--rouge);font-weight:600;margin-bottom:6px}
+.page-title{font-family:var(--font-display);font-size:32px;font-weight:700;color:var(--ink);line-height:1.1}
+.page-sub{font-size:14px;color:var(--ink-soft);margin-top:6px;max-width:500px}
+.page-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+/* ── Cards ── */
+.card{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--shadow-sm);overflow:hidden}
+.card-pad{padding:24px}
+.card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.card-title{font-family:var(--font-display);font-size:17px;font-weight:600;color:var(--ink)}
+.card-sub{font-size:12px;color:var(--ink-muted);margin-top:2px}
+
+/* ── Stat cards ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:16px;margin-bottom:24px}
+.stat{background:var(--white);border-radius:var(--r-lg);padding:20px;border:1px solid var(--border);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.stat-bg{position:absolute;top:-10px;right:-10px;font-size:56px;opacity:.06;line-height:1}
+.stat-label{font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-muted);font-weight:600;margin-bottom:6px}
+.stat-value{font-family:var(--font-display);font-size:30px;font-weight:700;line-height:1;color:var(--ink)}
+.stat-detail{font-size:12px;color:var(--ink-soft);margin-top:4px}
+.stat-chip{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;margin-top:6px}
+.chip-rose{background:var(--rose-pale);color:var(--rouge)}
+.chip-plum{background:var(--plum-pale);color:var(--plum)}
+.chip-teal{background:var(--teal-pale);color:var(--teal)}
+.chip-amber{background:var(--amber-pale);color:var(--amber)}
+.chip-green{background:#e6f7ee;color:#1a7a40}
+.chip-red{background:#fde8ed;color:#b01c36}
+.chip-yellow{background:#fdf7e0;color:#9a6b00}
+
+/* ── Buttons ── */
+.btn{border:none;border-radius:var(--r-sm);padding:11px 22px;font-family:var(--font-body);font-size:13.5px;font-weight:600;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--rouge),var(--plum));color:#fff;box-shadow:0 3px 14px var(--rouge-glow)}
+.btn-primary:hover{box-shadow:0 6px 22px var(--rouge-glow);transform:translateY(-1px)}
+.btn-secondary{background:var(--plum-pale);color:var(--plum)}
+.btn-secondary:hover{background:var(--plum-light);color:var(--plum-dim)}
+.btn-ghost{background:transparent;color:var(--ink-soft);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--plum);color:var(--plum)}
+.btn-danger{background:#fde8ed;color:#b01c36}
+.btn-danger:hover{background:#f5b8c8}
+.btn-sm{padding:7px 14px;font-size:12.5px;border-radius:var(--r-sm)}
+.btn-block{width:100%;justify-content:center}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none !important;box-shadow:none !important}
+
+/* ── Forms ── */
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-mid);margin-bottom:6px;letter-spacing:.2px}
+.form-input,.form-select,.form-textarea{width:100%;border:1.5px solid var(--border);border-radius:var(--r-sm);padding:10px 14px;font-family:var(--font-body);font-size:13.5px;color:var(--ink);background:var(--white);transition:border-color .18s,box-shadow .18s;outline:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-glow)}
+.form-textarea{resize:vertical;min-height:80px;line-height:1.5}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* ── Auth ── */
+.auth-bg{min-height:100vh;display:flex;position:relative;overflow:hidden;background:var(--ink)}
+.auth-deco{position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 20% 50%,rgba(200,75,110,.14),transparent),radial-gradient(ellipse 60% 60% at 80% 20%,rgba(124,58,170,.18),transparent),radial-gradient(ellipse 50% 50% at 60% 80%,rgba(200,75,110,.08),transparent)}
+.auth-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
+.auth-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px;position:relative;z-index:1}
+.auth-right{width:460px;display:flex;align-items:center;justify-content:center;padding:40px;position:relative;z-index:1}
+@media(max-width:768px){.auth-left{display:none}.auth-right{width:100%;padding:24px}}
+.auth-brand{display:flex;align-items:center;gap:14px;margin-bottom:48px}
+.auth-brand-logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--rouge),var(--plum));display:flex;align-items:center;justify-content:center;font-size:24px}
+.auth-brand-name{font-family:var(--font-display);font-size:28px;color:#fff;font-weight:600}
+.auth-hero{font-family:var(--font-display);font-size:52px;line-height:1.1;color:#fff;font-weight:600;margin-bottom:20px}
+.auth-hero em{font-style:italic;color:var(--rose-light)}
+.auth-hero-sub{font-size:16px;color:rgba(255,255,255,.5);line-height:1.6;max-width:420px}
+.auth-features{margin-top:40px;display:flex;flex-direction:column;gap:14px}
+.auth-feature{display:flex;align-items:center;gap:12px;font-size:14px;color:rgba(255,255,255,.65)}
+.auth-feature-icon{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.auth-card{background:rgba(255,255,255,.04);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.08);border-radius:var(--r-xl);padding:40px;width:100%;max-width:400px}
+.auth-title{font-family:var(--font-display);font-size:28px;color:#fff;font-weight:600;margin-bottom:4px}
+.auth-subtitle{font-size:13.5px;color:rgba(255,255,255,.45);margin-bottom:28px}
+.auth-card .form-label{color:rgba(255,255,255,.65)}
+.auth-card .form-input,.auth-card .form-select{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#fff}
+.auth-card .form-input::placeholder{color:rgba(255,255,255,.25)}
+.auth-card .form-input:focus{border-color:var(--rouge);background:rgba(255,255,255,.09);box-shadow:0 0 0 3px var(--rouge-glow)}
+.auth-divider{text-align:center;font-size:13px;color:rgba(255,255,255,.3);margin:20px 0;position:relative}
+.auth-switch-text{text-align:center;font-size:13px;color:rgba(255,255,255,.4);margin-top:20px}
+.auth-switch-btn{background:none;border:none;color:var(--rose-light);cursor:pointer;font-weight:600;font-family:var(--font-body);font-size:13px}
+.auth-error{background:rgba(200,75,110,.15);border:1px solid rgba(200,75,110,.3);color:#f5c6d3;border-radius:var(--r-sm);padding:10px 14px;font-size:13px;margin-bottom:16px}
+
+/* ── Phase pill ── */
+.phase-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.phase-menstrual{background:#fde8ed;color:#b01c36}
+.phase-follicular{background:#e6f0ff;color:#1a4fa8}
+.phase-ovulation{background:var(--teal-pale);color:#126b59}
+.phase-luteal{background:var(--amber-pale);color:#8a5200}
+
+/* ── Risk meter ── */
+.risk-bar-wrap{height:10px;background:var(--border);border-radius:5px;overflow:hidden;margin:6px 0}
+.risk-bar-fill{height:100%;border-radius:5px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.risk-low    .risk-bar-fill{background:linear-gradient(90deg,#1d9e86,#34d399)}
+.risk-medium .risk-bar-fill{background:linear-gradient(90deg,#c97d1b,#fbbf24)}
+.risk-high   .risk-bar-fill{background:linear-gradient(90deg,#c84b6e,#ef4444)}
+
+/* ── Symptom toggles ── */
+.sym-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.sym-btn{border:1.5px solid var(--border);border-radius:var(--r-sm);padding:12px 8px;cursor:pointer;text-align:center;transition:all .15s;background:var(--white);font-size:12.5px;font-weight:500;color:var(--ink-soft)}
+.sym-btn:hover{border-color:var(--plum-light);background:var(--plum-pale)}
+.sym-btn.on{border-color:var(--plum);background:var(--plum-pale);color:var(--plum);font-weight:600}
+.sym-icon{font-size:22px;display:block;margin-bottom:4px}
+
+/* ── Range slider ── */
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;background:var(--border);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--rouge),var(--plum));cursor:pointer;box-shadow:0 2px 8px var(--plum-glow)}
+.range-row{display:flex;align-items:center;gap:10px}
+.range-val{min-width:26px;text-align:center;font-weight:700;color:var(--plum);font-size:16px;font-family:var(--font-display)}
+
+/* ── Cycle calendar ── */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-day-name{font-size:10.5px;text-align:center;color:var(--ink-muted);font-weight:600;padding:4px 0;text-transform:uppercase;letter-spacing:.5px}
+.cal-cell{border-radius:var(--r-sm);padding:6px 2px;text-align:center;cursor:default;border:1.5px solid transparent;transition:all .15s;min-height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cal-cell .cn{font-size:14px;font-weight:600;line-height:1;color:var(--ink)}
+.cal-cell .cd{font-size:8.5px;margin-top:3px;border-radius:4px;padding:1px 4px;font-weight:600;letter-spacing:.3px}
+.cal-cell.today{border-color:var(--rouge)!important;background:var(--rose-ultra)}
+.cal-cell.today .cn{color:var(--rouge)}
+.cal-cell.is-period{background:var(--rouge);border-color:var(--rouge)}
+.cal-cell.is-period .cn{color:#fff}
+.cal-cell.is-pred-period{background:var(--rose-pale);border-color:var(--rose-light);border-style:dashed}
+.cal-cell.is-ovulation{background:var(--teal);border-color:var(--teal)}
+.cal-cell.is-ovulation .cn{color:#fff}
+.cal-cell.is-fertile{background:var(--teal-pale);border-color:#a7f3e0}
+.cal-cell.past{opacity:.45}
+
+/* ── Charts ── */
+.chart-area{height:210px;margin-top:10px}
+
+/* ── Alerts ── */
+.alert{padding:12px 16px;border-radius:var(--r-sm);font-size:13.5px;display:flex;gap:10px;align-items:flex-start;margin-bottom:14px}
+.alert-info{background:var(--plum-pale);border:1px solid var(--plum-light);color:var(--plum-dim)}
+.alert-success{background:#e6f7ee;border:1px solid #a7dfbf;color:#1a5c33}
+.alert-warn{background:var(--amber-pale);border:1px solid #f0c56a;color:#7a4d00}
+.alert-error{background:#fde8ed;border:1px solid #f5b8c8;color:#8c1226}
+
+/* ── Toast ── */
+.toast-wrap{position:fixed;bottom:28px;right:28px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast{background:var(--ink);color:#fff;padding:13px 18px;border-radius:var(--r-sm);font-size:13.5px;box-shadow:var(--shadow-xl);pointer-events:all;display:flex;align-items:center;gap:10px;max-width:350px;animation:toastIn .25s ease}
+@keyframes toastIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.toast.success .t-icon{color:#34d399}
+.toast.error   .t-icon{color:#f87171}
+.toast.info    .t-icon{color:var(--plum-light)}
+
+/* ── Tabs ── */
+.tab-row{display:flex;gap:3px;background:var(--surface-2);border:1px solid var(--border);padding:4px;border-radius:var(--r-sm);margin-bottom:22px;width:fit-content}
+.tab-item{padding:8px 18px;border:none;border-radius:var(--r-sm);background:transparent;font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--ink-muted);cursor:pointer;transition:all .15s}
+.tab-item.active{background:var(--white);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
+
+/* ── Meal cards ── */
+.meal-card{border-radius:var(--r-sm);padding:16px;margin-bottom:10px;border:1.5px solid var(--border)}
+.meal-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.meal-emoji{font-size:22px}
+.meal-type-label{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;font-weight:700;color:var(--ink-muted)}
+.meal-text{font-size:13.5px;color:var(--ink);line-height:1.55}
+
+/* ── Reminder cards ── */
+.reminder{display:flex;gap:14px;padding:14px 16px;border-radius:var(--r-sm);border:1.5px solid transparent;margin-bottom:8px;transition:transform .15s}
+.reminder:hover{transform:translateX(3px)}
+.reminder.high{background:#fde8ed;border-color:rgba(200,75,110,.2)}
+.reminder.medium{background:var(--plum-pale);border-color:rgba(124,58,170,.15)}
+.reminder.low{background:var(--surface-2);border-color:var(--border)}
+.rem-emoji{font-size:26px;flex-shrink:0;line-height:1;margin-top:1px}
+.rem-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.rem-body{font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.rem-meta{font-size:11px;color:var(--ink-muted);margin-top:5px}
+
+/* ── Loading ── */
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-screen{display:flex;align-items:center;justify-content:center;min-height:300px;flex-direction:column;gap:16px;color:var(--ink-muted);font-size:14px}
+.loading-orb{width:40px;height:40px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--plum);animation:spin .8s linear infinite}
+
+/* ── Empty ── */
+.empty{text-align:center;padding:48px 24px;color:var(--ink-muted)}
+.empty-emoji{font-size:44px;margin-bottom:12px}
+.empty-title{font-family:var(--font-display);font-size:18px;color:var(--ink-mid);font-weight:600;margin-bottom:6px}
+.empty-body{font-size:13.5px;max-width:280px;margin:0 auto;line-height:1.5}
+
+/* ── Divider ── */
+.hr{height:1px;background:var(--border);margin:18px 0}
+
+/* ── Analytics specific ── */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.analytics-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:768px){.analytics-grid{grid-template-columns:1fr}.analytics-grid-3{grid-template-columns:1fr 1fr}}
+
+/* ── Progress ring ── */
+.ring-wrap{position:relative;display:inline-block}
+.ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring-val{font-family:var(--font-display);font-weight:700;font-size:20px;line-height:1;color:var(--ink)}
+.ring-sub{font-size:10px;color:var(--ink-muted);margin-top:2px}
+
+/* ── Section heading within pages ── */
+.section-title{font-family:var(--font-display);font-size:20px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.section-sub{font-size:12.5px;color:var(--ink-muted);margin-bottom:18px}
+
+/* ── AI insight card ── */
+.ai-card{background:linear-gradient(135deg,var(--ink) 0%,#2d1655 100%);border-radius:var(--r-lg);padding:24px;border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
+.ai-card::before{content:'✨';position:absolute;right:20px;top:16px;font-size:32px;opacity:.15}
+.ai-card-label{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--plum-light);font-weight:600;margin-bottom:8px}
+.ai-card-text{font-size:14px;color:rgba(255,255,255,.8);line-height:1.6}
+.ai-insight{font-family:var(--font-display);font-size:16px;font-style:italic;color:#fff;margin:8px 0}
+
+/* ── Nutrition macros ── */
+.macro-row{display:flex;gap:12px;margin-top:10px}
+.macro-item{flex:1;background:var(--surface-2);border-radius:var(--r-sm);padding:10px;text-align:center}
+.macro-val{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--ink)}
+.macro-name{font-size:10.5px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;font-weight:600}
+
+/* ── Scroll area ── */
+.scroll{overflow-y:auto;max-height:360px}
+
+/* ── Page fade in ── */
+.page-enter{animation:pageFade .3s ease}
+@keyframes pageFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback,useRef,useMemo} = React;
+const {LineChart,Line,BarChart,Bar,AreaChart,Area,XAxis,YAxis,CartesianGrid,
+       Tooltip,Legend,ResponsiveContainer,Cell,PieChart,Pie,RadarChart,
+       Radar,PolarGrid,PolarAngleAxis} = Recharts;
+
+/* ══════════════════════════════════════════════════════════════
+   API LAYER
+══════════════════════════════════════════════════════════════ */
+const API_BASE = 'http://localhost:5000/api';
+
+async function apiFetch(method, path, body, token) {
+  const headers = {'Content-Type':'application/json'};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const res = await fetch(API_BASE + path, {
+    method, headers, body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+  return data;
+}
+
+// Mock data fallback when backend is offline
+function mockApi(method, path, body) {
+  // Returns mock data so the UI is fully explorable offline
+  if (path === '/auth/login' || path === '/auth/register') {
+    return Promise.resolve({
+      token: 'mock-token-xyz',
+      user: {id:1,name:'Priya Sharma',email:'priya@example.com',age:27,height_cm:163,weight_kg:59,bmi:22.2,created_at:'2024-01-01'}
+    });
+  }
+  if (path === '/dashboard') return Promise.resolve(MOCK_DASHBOARD);
+  if (path === '/periods') return Promise.resolve(MOCK_PERIODS);
+  if (path === '/periods/predict') return Promise.resolve(MOCK_PREDICTION);
+  if (path === '/periods/stats') return Promise.resolve(MOCK_STATS);
+  if (path === '/symptoms') return Promise.resolve(MOCK_SYMPTOMS);
+  if (path === '/pcos/history') return Promise.resolve(MOCK_PCOS_HISTORY);
+  if (path === '/pcos/predict') {
+    const risk = body?.irregular_periods > 1 ? 'high' : body?.acne > 1 ? 'medium' : 'low';
+    const score = risk==='high'?.82:risk==='medium'?.51:.18;
+    return Promise.resolve({risk_level:risk,risk_score:score,probability_pct:score*100,
+      recommendations:'Based on your inputs, here are personalised recommendations…',assessment_id:99});
+  }
+  if (path === '/diet/recommend') return Promise.resolve(MOCK_DIET);
+  if (path === '/diet/history') return Promise.resolve([MOCK_DIET]);
+  return Promise.resolve({});
+}
+
+async function api(method, path, body, token) {
+  try { return await apiFetch(method, path, body, token); }
+  catch(e) {
+    if (e.message.includes('Failed to fetch') || e.message.includes('NetworkError')) {
+      return mockApi(method, path, body);
+    }
+    throw e;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MOCK DATA
+══════════════════════════════════════════════════════════════ */
+const today = new Date();
+const fmt = d => d.toISOString().slice(0,10);
+const addDays = (d,n) => { const r=new Date(d); r.setDate(r.getDate()+n); return r; };
+
+const MOCK_PERIODS = [
+  {id:5,start_date:fmt(addDays(today,-8)),end_date:fmt(addDays(today,-3)),cycle_length:28,period_duration:5,flow_intensity:'medium',pain_level:6,notes:''},
+  {id:4,start_date:fmt(addDays(today,-36)),end_date:fmt(addDays(today,-31)),cycle_length:28,period_duration:5,flow_intensity:'heavy',pain_level:7},
+  {id:3,start_date:fmt(addDays(today,-64)),end_date:fmt(addDays(today,-59)),cycle_length:28,period_duration:6,flow_intensity:'medium',pain_level:5},
+  {id:2,start_date:fmt(addDays(today,-93)),end_date:fmt(addDays(today,-88)),cycle_length:29,period_duration:5,flow_intensity:'light',pain_level:4},
+  {id:1,start_date:fmt(addDays(today,-121)),end_date:fmt(addDays(today,-116)),cycle_length:28,period_duration:5,flow_intensity:'medium',pain_level:5},
+];
+
+const MOCK_PREDICTION = {
+  last_period_start: fmt(addDays(today,-8)),
+  predicted_next_start: fmt(addDays(today,20)),
+  predicted_end: fmt(addDays(today,25)),
+  ovulation_date: fmt(addDays(today,6)),
+  fertile_window_start: fmt(addDays(today,1)),
+  fertile_window_end: fmt(addDays(today,7)),
+  luteal_phase_start: fmt(addDays(today,7)),
+  avg_cycle_length: 28.2,
+  avg_period_duration: 5.2,
+  current_cycle_day: 9,
+  current_phase: 'follicular',
+  days_until_next: 20,
+  days_until_ovulation: 6,
+  confidence: 'high',
+  confidence_score: 0.82,
+  regularity: 'regular',
+  cycle_sd: 0.4,
+  data_points: 5,
+  early_window: fmt(addDays(today,19)),
+  late_window: fmt(addDays(today,21)),
+  phase_info: {emoji:'🌱',color:'#3b82f6',description:"Estrogen rises. Energy builds, mood lifts, and focus sharpens.",energy:'building',exercise:'cardio, strength training',mood:'optimistic, social, creative'}
+};
+
+const MOCK_STATS = {
+  total_cycles_logged: 5,
+  date_range: {first: fmt(addDays(today,-121)), last: fmt(addDays(today,-8))},
+  cycle_length: {average:28.2,median:28,min:28,max:29,std_dev:0.4,history:[28,28,29,28]},
+  period_duration: {average:5.2,min:5,max:6},
+  pain: {average:5.4,max:7,min:4},
+  regularity: 'regular'
+};
+
+const MOCK_SYMPTOMS = [
+  {id:3,date:fmt(today),acne:true,fatigue:true,mood_swings:false,bloating:false,cramps:false,headache:false},
+  {id:2,date:fmt(addDays(today,-2)),acne:false,fatigue:true,mood_swings:true,bloating:true,cramps:false},
+  {id:1,date:fmt(addDays(today,-4)),acne:true,fatigue:false,mood_swings:false,bloating:false,cramps:true},
+];
+
+const MOCK_PCOS_HISTORY = [
+  {id:2,assessment_date:fmt(today),risk_score:0.22,risk_level:'low',bmi:22.2,recommendations:'Low risk. Maintain balanced lifestyle.'},
+  {id:1,assessment_date:fmt(addDays(today,-30)),risk_score:0.35,risk_level:'medium',bmi:22.5,recommendations:'Monitor symptoms.'},
+];
+
+const MOCK_DIET = {
+  cycle_phase:'follicular',cycle_day:9,pcos_optimized:false,
+  breakfast:'Greek yogurt parfait with mixed berries, chia seeds, honey, and granola; green smoothie on the side',
+  lunch:'Quinoa & chickpea power bowl with cucumber, cherry tomatoes, avocado, edamame, and tahini-lemon dressing',
+  dinner:'Stir-fried tempeh with rainbow vegetables (bell pepper, snap peas, bok choy), brown rice, sesame-ginger sauce',
+  snacks:'Apple with almond butter · Mixed seeds (sunflower, sesame) · Kombucha',
+  hydration:'2.5 L water; green tea x2; coconut water post-exercise',
+  supplements:'B-complex · Zinc 15 mg · Probiotic',
+  foods_to_avoid:'Heavy fried foods · Excessive red meat · Refined flour',
+  calories:1950,protein_g:80,carbs_g:240,fat_g:60,glycemic_focus:false,iron_focus:false,
+  rationale:'Rising estrogen supports energy and mood. Fermented foods support gut microbiome for healthy estrogen metabolism.',
+  tips:["This is your highest-energy phase — ideal for starting new habits, intense workouts.",
+        "Fermented foods help your liver clear excess estrogen via the gut.",
+        "Seeds (sunflower/sesame) contain phytoestrogens that gently support estrogen rise."]
+};
+
+const MOCK_DASHBOARD = {
+  prediction: MOCK_PREDICTION,
+  stats: MOCK_STATS,
+  pcos_latest: MOCK_PCOS_HISTORY[0],
+  recent_symptoms: MOCK_SYMPTOMS,
+  recent_periods: MOCK_PERIODS.slice(0,3)
+};
+
+/* ══════════════════════════════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════════════════════════════ */
+const fmtDate = (iso) => iso ? new Date(iso+'T00:00:00').toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'}) : '—';
+const fmtShort = (iso) => iso ? new Date(iso+'T00:00:00').toLocaleDateString('en',{month:'short',day:'numeric'}) : '—';
+const phaseColor = {menstrual:'phase-menstrual',follicular:'phase-follicular',ovulation:'phase-ovulation',luteal:'phase-luteal'};
+const phaseEmoji = {menstrual:'🌹',follicular:'🌱',ovulation:'🌸',luteal:'🍂'};
+const riskChipClass = r => r==='low'?'chip-green':r==='medium'?'chip-yellow':'chip-red';
+
+function ProgressRing({pct, size=80, stroke=7, color='var(--plum)', label, sub}) {
+  const r = (size - stroke*2) / 2;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (pct/100)*circ;
+  return (
+    <div className="ring-wrap" style={{width:size,height:size}}>
+      <svg width={size} height={size} style={{transform:'rotate(-90deg)'}}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--border)" strokeWidth={stroke}/>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={stroke}
+          strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
+          style={{transition:'stroke-dashoffset .8s ease'}}/>
+      </svg>
+      <div className="ring-label">
+        <div className="ring-val" style={{fontSize:size*0.2}}>{label}</div>
+        {sub && <div className="ring-sub">{sub}</div>}
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TOAST SYSTEM
+══════════════════════════════════════════════════════════════ */
+function ToastContainer({toasts}) {
+  return (
+    <div className="toast-wrap">
+      {toasts.map(t => (
+        <div key={t.id} className={`toast ${t.type}`}>
+          <span className="t-icon">{t.type==='success'?'✓':t.type==='error'?'✗':'ℹ'}</span>
+          {t.msg}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
+   AUTH PAGE
+══════════════════════════════════════════════════════════════ */
+function AuthPage({onAuth}) {
+  const [mode, setMode] = useState('login');
+  const [form, setForm] = useState({name:'',email:'',password:'',age:'',height_cm:'',weight_kg:'',condition:'normal'});
+  const [err, setErr] = useState('');
+  const [loading, setLoading] = useState(false);
+  const upd = k => e => setForm(f => ({...f, [k]: e.target.value}));
+
+  async function submit() {
+    setErr(''); setLoading(true);
+    try {
+      const body = mode === 'login'
+        ? {email: form.email, password: form.password}
+        : {...form, age: +form.age||null, height_cm: +form.height_cm||null, weight_kg: +form.weight_kg||null};
+      const d = await api('POST', `/auth/${mode}`, body, null);
+      localStorage.setItem('ac_token', d.token);
+      localStorage.setItem('ac_user', JSON.stringify(d.user));
+      onAuth(d.token, d.user);
+    } catch(e) { setErr(e.message); }
+    setLoading(false);
+  }
+
+  return (
+    <div className="auth-bg">
+      <div className="auth-deco"/>
+      <div className="auth-orb" style={{width:500,height:500,background:'radial-gradient(circle,rgba(200,75,110,.12),transparent)',top:-100,left:-100}}/>
+      <div className="auth-orb" style={{width:400,height:400,background:'radial-gradient(circle,rgba(124,58,170,.15),transparent)',bottom:-80,right:100}}/>
+
+      <div className="auth-left">
+        <div className="auth-brand">
+          <div className="auth-brand-logo">🌸</div>
+          <div className="auth-brand-name">AuraCycle</div>
+        </div>
+        <div className="auth-hero">
+          Your cycle,<br/><em>understood.</em>
+        </div>
+        <div className="auth-hero-sub">
+          AI-powered menstrual health tracking with PCOS support, personalised nutrition, and cycle intelligence.
+        </div>
+        <div className="auth-features">
+          {[['🩸','Cycle prediction with confidence scoring'],['🧬','PCOS/PCOD risk assessment & monitoring'],['🥗','Phase-optimised diet recommendations'],['📊','Health analytics & symptom trends'],['🔔','Smart cycle reminders']].map(([icon,text])=>(
+            <div className="auth-feature" key={text}>
+              <div className="auth-feature-icon">{icon}</div>
+              {text}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="auth-right">
+        <div className="auth-card">
+          <div className="auth-title">{mode==='login'?'Welcome back':'Create account'}</div>
+          <div className="auth-subtitle">{mode==='login'?'Sign in to your AuraCycle account':'Start your health journey today'}</div>
+          {err && <div className="auth-error">⚠ {err}</div>}
+          {mode==='register' && (
+            <div className="form-group">
+              <label className="form-label">Full Name</label>
+              <input className="form-input" placeholder="Priya Sharma" value={form.name} onChange={upd('name')}/>
+            </div>
+          )}
+          <div className="form-group">
+            <label className="form-label">Email address</label>
+            <input className="form-input" type="email" placeholder="you@example.com" value={form.email} onChange={upd('email')} onKeyDown={e=>e.key==='Enter'&&submit()}/>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Password</label>
+            <input className="form-input" type="password" placeholder="••••••••" value={form.password} onChange={upd('password')} onKeyDown={e=>e.key==='Enter'&&submit()}/>
+          </div>
+          {mode==='register' && <>
+            <div className="form-row-3">
+              <div className="form-group">
+                <label className="form-label">Age</label>
+                <input className="form-input" type="number" placeholder="27" value={form.age} onChange={upd('age')}/>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Height cm</label>
+                <input className="form-input" type="number" placeholder="163" value={form.height_cm} onChange={upd('height_cm')}/>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Weight kg</label>
+                <input className="form-input" type="number" placeholder="59" value={form.weight_kg} onChange={upd('weight_kg')}/>
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Condition</label>
+              <select className="form-select" value={form.condition} onChange={upd('condition')}>
+                <option value="normal">Normal</option>
+                <option value="pcos">PCOS</option>
+                <option value="pcod">PCOD</option>
+              </select>
+            </div>
+          </>}
+          <button className="btn btn-primary btn-block" onClick={submit} disabled={loading}>
+            {loading ? <><span className="spin"/>&nbsp;Please wait…</> : mode==='login' ? '✨ Sign In' : '🌸 Create Account'}
+          </button>
+          <div className="auth-switch-text">
+            {mode==='login' ? "Don't have an account? " : "Already have an account? "}
+            <button className="auth-switch-btn" onClick={()=>{setMode(m=>m==='login'?'register':'login');setErr('')}}>
+              {mode==='login'?'Sign up free':'Sign in'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════════════════════════════ */
+function Dashboard({token, user, toast}) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api('GET','/dashboard',null,token).then(d=>{setData(d);setLoading(false)}).catch(()=>setLoading(false));
+  }, [token]);
+
+  if (loading) return <div className="loading-screen"><div className="loading-orb"/><span>Loading your dashboard…</span></div>;
+
+  const pred  = data?.prediction || MOCK_PREDICTION;
+  const stats = data?.stats      || MOCK_STATS;
+  const pcos  = data?.pcos_latest;
+  const phase = pred.current_phase || 'follicular';
+  const pi    = pred.phase_info   || {};
+
+  // Chart data from recent periods
+  const chartData = (data?.recent_periods||MOCK_PERIODS).slice().reverse().map((p,i)=>({
+    name: `C${i+1}`, length: p.cycle_length||28, pain: p.pain_level||0,
+    dur: p.period_duration||5
+  }));
+
+  // Symptom frequency from recent
+  const syms = data?.recent_symptoms || MOCK_SYMPTOMS;
+  const KEYS = ['acne','fatigue','mood_swings','bloating','cramps','headache'];
+  const symFreq = KEYS.map(k=>({name:k.replace('_',' '),count:syms.filter(s=>s[k]).length}));
+
+  // Calendar: 35 days around today
+  const calDays = [];
+  const calStart = addDays(today, -14);
+  const nextStart= pred.predicted_next_start ? new Date(pred.predicted_next_start+'T00:00:00') : addDays(today,20);
+  const nextEnd  = pred.predicted_end ? new Date(pred.predicted_end+'T00:00:00') : addDays(today,25);
+  const ovDate   = pred.ovulation_date ? new Date(pred.ovulation_date+'T00:00:00') : addDays(today,6);
+  const fertS    = pred.fertile_window_start ? new Date(pred.fertile_window_start+'T00:00:00') : addDays(today,1);
+  const fertE    = pred.fertile_window_end ? new Date(pred.fertile_window_end+'T00:00:00') : addDays(today,7);
+
+  // Historical period dates
+  const periodDates = new Set();
+  (data?.recent_periods||MOCK_PERIODS).forEach(p => {
+    const s = new Date(p.start_date+'T00:00:00');
+    for(let i=0; i<(p.period_duration||5); i++) {
+      periodDates.add(fmt(addDays(s,i)));
+    }
+  });
+
+  for (let i=0; i<42; i++) {
+    const d = addDays(calStart, i);
+    const iso = fmt(d);
+    calDays.push({
+      d, iso,
+      num: d.getDate(),
+      isToday: iso === fmt(today),
+      isPeriod: periodDates.has(iso),
+      isPredPeriod: d >= nextStart && d <= nextEnd,
+      isOvulation: iso === fmt(ovDate),
+      isFertile: d >= fertS && d <= fertE,
+      isPast: d < today
+    });
+  }
+
+  const DAYS_OF_WEEK = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  return (
+    <div className="page-enter">
+      <div className="page-header">
+        <div className="page-eyebrow">Dashboard</div>
+        <h1 className="page-title">Good {today.getHours()<12?'morning':today.getHours()<17?'afternoon':'evening'}, {user?.name?.split(' ')[0]} 🌸</h1>
+        <p className="page-sub">
+          You are on day <strong>{pred.current_cycle_day}</strong> of your cycle —&nbsp;
+          <span className={`phase-pill ${phaseColor[phase]}`}>{phaseEmoji[phase]} {phase.charAt(0).toUpperCase()+phase.slice(1)} Phase</span>
+        </p>
+      </div>
+
+      {/* AI insight strip */}
+      <div className="ai-card" style={{marginBottom:24}}>
+        <div className="ai-card-label">✨ AI Insight</div>
+        <div className="ai-insight">"{pi.description || 'Track your cycle to unlock personalised AI insights.'}"</div>
+        {pi.energy && <div className="ai-card-text" style={{marginTop:8}}>
+          Energy: <strong style={{color:'#fff'}}>{pi.energy}</strong> &nbsp;·&nbsp;
+          Mood: <em>{pi.mood}</em> &nbsp;·&nbsp;
+          Exercise: {pi.exercise}
+        </div>}
+      </div>
+
+      {/* Stats */}
+      <div className="stats-row">
+        <div className="stat rose">
+          <div className="stat-bg">📅</div>
+          <div className="stat-label">Cycle Day</div>
+          <div className="stat-value">{pred.current_cycle_day}</div>
+          <div className="stat-detail">of {pred.avg_cycle_length}d avg</div>
+          <span className="stat-chip chip-rose">Day {pred.current_cycle_day}</span>
+        </div>
+        <div className="stat">
+          <div className="stat-bg">🔮</div>
+          <div className="stat-label">Next Period</div>
+          <div className="stat-value" style={{fontSize:20,marginTop:4}}>{fmtShort(pred.predicted_next_start)}</div>
+          <div className="stat-detail">in {pred.days_until_next} days</div>
+          <span className={`stat-chip chip-plum`}>{pred.confidence} confidence</span>
+        </div>
+        <div className="stat">
+          <div className="stat-bg">🌸</div>
+          <div className="stat-label">Ovulation</div>
+          <div className="stat-value" style={{fontSize:20,marginTop:4}}>{fmtShort(pred.ovulation_date)}</div>
+          <div className="stat-detail">{pred.days_until_ovulation > 0 ? `in ${pred.days_until_ovulation}d` : 'passed'}</div>
+          <span className="stat-chip chip-teal">Fertile: {fmtShort(pred.fertile_window_start)}</span>
+        </div>
+        <div className="stat">
+          <div className="stat-bg">🧬</div>
+          <div className="stat-label">PCOS Risk</div>
+          <div className="stat-value">{pcos?.risk_level || '—'}</div>
+          <div className="stat-detail">{pcos ? `Score: ${Math.round(pcos.risk_score*100)}%` : 'Not assessed'}</div>
+          {pcos && <span className={`stat-chip ${riskChipClass(pcos.risk_level)}`}>{pcos.risk_level}</span>}
+        </div>
+        <div className="stat">
+          <div className="stat-bg">🔄</div>
+          <div className="stat-label">Cycle Length</div>
+          <div className="stat-value">{stats.cycle_length?.average || 28}d</div>
+          <div className="stat-detail">σ {stats.cycle_length?.std_dev||0} days</div>
+          <span className={`stat-chip ${stats.regularity==='very_regular'||stats.regularity==='regular'?'chip-green':'chip-yellow'}`}>
+            {(stats.regularity||'—').replace('_',' ')}
+          </span>
+        </div>
+      </div>
+
+      {/* Calendar + charts row */}
+      <div style={{display:'grid',gridTemplateColumns:'1.4fr 1fr',gap:20,marginBottom:20}}>
+        <div className="card card-pad">
+          <div className="card-header">
+            <div>
+              <div className="card-title">Cycle Calendar</div>
+              <div className="card-sub">Your period & fertility window visualised</div>
+            </div>
+            <div style={{display:'flex',gap:8,flexWrap:'wrap',justifyContent:'flex-end'}}>
+              {[['🩸','Period','#c84b6e'],['🟢','Fertile','#1d9e86'],['💚','Ovulation','#10b981'],['◌','Predicted','#e8587a']].map(([e,l,c])=>(
+                <div key={l} style={{display:'flex',alignItems:'center',gap:4,fontSize:11,color:'var(--ink-muted)'}}>
+                  <span>{e}</span>{l}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="cal-grid">
+            {DAYS_OF_WEEK.map(d=><div key={d} className="cal-day-name">{d}</div>)}
+            {/* Empty cells for month alignment */}
+            {Array.from({length: calDays[0]?.d.getDay()||0}).map((_,i)=><div key={'e'+i}/>)}
+            {calDays.map(cd=>(
+              <div key={cd.iso} className={[
+                'cal-cell',
+                cd.isToday?'today':'',
+                cd.isPeriod?'is-period':'',
+                cd.isPredPeriod&&!cd.isPeriod?'is-pred-period':'',
+                cd.isOvulation&&!cd.isPeriod?'is-ovulation':'',
+                cd.isFertile&&!cd.isPeriod&&!cd.isOvulation?'is-fertile':'',
+                cd.isPast&&!cd.isPeriod?'past':''
+              ].filter(Boolean).join(' ')}>
+                <span className="cn">{cd.num}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{display:'flex',flexDirection:'column',gap:16}}>
+          <div className="card card-pad" style={{flex:1}}>
+            <div className="card-title" style={{marginBottom:4}}>Cycle Trends</div>
+            <div className="card-sub">Length & pain over time</div>
+            <div className="chart-area">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartData} margin={{top:5,right:5,bottom:0,left:-20}}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)"/>
+                  <XAxis dataKey="name" tick={{fontSize:11,fill:'var(--ink-muted)'}}/>
+                  <YAxis tick={{fontSize:11,fill:'var(--ink-muted)'}}/>
+                  <Tooltip contentStyle={{borderRadius:10,border:'1px solid var(--border)',fontSize:12}}/>
+                  <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:11}}/>
+                  <Line type="monotone" dataKey="length" stroke="var(--rouge)" strokeWidth={2.5} dot={{r:4,fill:'var(--rouge)'}} name="Cycle (d)"/>
+                  <Line type="monotone" dataKey="pain" stroke="var(--plum)" strokeWidth={2} strokeDasharray="4 2" dot={{r:3,fill:'var(--plum)'}} name="Pain /10"/>
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="card card-pad">
+            <div className="card-title" style={{marginBottom:12}}>Symptom Frequency</div>
+            <div className="chart-area" style={{height:160}}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={symFreq} margin={{top:0,right:0,bottom:0,left:-20}}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)"/>
+                  <XAxis dataKey="name" tick={{fontSize:10,fill:'var(--ink-muted)'}}/>
+                  <YAxis tick={{fontSize:10,fill:'var(--ink-muted)'}} allowDecimals={false}/>
+                  <Tooltip contentStyle={{borderRadius:10,border:'1px solid var(--border)',fontSize:12}}/>
+                  <Bar dataKey="count" radius={[5,5,0,0]} name="Count">
+                    {symFreq.map((_,i)=><Cell key={i} fill={['#c84b6e','#7c3aaa','#1d9e86','#c97d1b','#e84b7c','#5b8de8'][i%6]}/>)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Cycle regularity rings */}
+      <div className="card card-pad">
+        <div className="card-header">
+          <div>
+            <div className="card-title">Cycle Health Overview</div>
+            <div className="card-sub">Based on your last {stats.total_cycles_logged} cycles</div>
+          </div>
+        </div>
+        <div style={{display:'flex',gap:28,alignItems:'center',flexWrap:'wrap'}}>
+          <ProgressRing pct={Math.round((1-Math.min((stats.cycle_length?.std_dev||0)/10,1))*100)} size={90} label={`${stats.cycle_length?.average||28}d`} sub="avg cycle" color="var(--rouge)"/>
+          <ProgressRing pct={Math.round((5-(stats.pain?.average||0))/5*100)} size={90} label={`${stats.pain?.average||'—'}`} sub="avg pain" color="var(--plum)"/>
+          <ProgressRing pct={Math.min(stats.total_cycles_logged*16,100)} size={90} label={stats.total_cycles_logged} sub="cycles" color="var(--teal)"/>
+          <div style={{flex:1,minWidth:200}}>
+            <div style={{fontSize:14,fontWeight:600,marginBottom:8}}>Quick Health Signals</div>
+            <div style={{display:'flex',flexDirection:'column',gap:6}}>
+              {[
+                ['Cycle regularity',stats.regularity||'—',stats.regularity==='regular'||stats.regularity==='very_regular'?'chip-green':'chip-yellow'],
+                ['Avg cycle length',`${stats.cycle_length?.average||28} days`,'chip-plum'],
+                ['Avg period duration',`${stats.period_duration?.average||5} days`,'chip-teal'],
+                ['PCOS risk',pcos?.risk_level||'not assessed',riskChipClass(pcos?.risk_level||'low')],
+              ].map(([k,v,c])=>(
+                <div key={k} style={{display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:13}}>
+                  <span style={{color:'var(--ink-soft)'}}>{k}</span>
+                  <span className={`stat-chip ${c}`}>{v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PERIOD TRACKER
+══════════════════════════════════════════════════════════════ */
+function PeriodTracker({token, toast}) {
+  const [logs, setLogs] = useState([]);
+  const [pred, setPred] = useState(null);
+  const [form, setForm] = useState({start_date:'',end_date:'',flow_intensity:'medium',pain_level:5,notes:''});
+  const [loading, setLoading] = useState(false);
+  const [tab, setTab] = useState(0);
+  const upd = k => e => setForm(f => ({...f, [k]: e.target.value}));
+
+  useEffect(() => {
+    api('GET','/periods',null,token).then(setLogs).catch(()=>setLogs(MOCK_PERIODS));
+    api('GET','/periods/predict',null,token).then(setPred).catch(()=>setPred(MOCK_PREDICTION));
+  }, [token]);
+
+  async function logPeriod() {
+    if (!form.start_date) { toast('Start date is required','error'); return; }
+    setLoading(true);
+    try {
+      const d = await api('POST','/periods',{...form,pain_level:+form.pain_level},token);
+      setLogs(l => [d.log||{...form,id:Date.now()}, ...l]);
+      setForm({start_date:'',end_date:'',flow_intensity:'medium',pain_level:5,notes:''});
+      toast('Period logged! 🌹','success');
+      api('GET','/periods/predict',null,token).then(setPred).catch(()=>{});
+    } catch(e) { toast(e.message,'error'); }
+    setLoading(false);
+  }
+
+  const flowMap = {light:{color:'#f5c6d3',label:'Light 🩸'},medium:{color:'#e8587a',label:'Medium 🩸🩸'},heavy:{color:'#8c1a36',label:'Heavy 🩸🩸🩸'}};
+
+  return (
+    <div className="page-enter">
+      <div className="page-header">
+        <div className="page-eyebrow">Period Tracker</div>
+        <h1 className="page-title">Log Your Cycle</h1>
+        <p className="page-sub">Track your periods for accurate predictions and health insights</p>
+      </div>
+
+      <div className="tab-row">
+        {['Log Period','Predictions','History'].map((t,i)=>(
+          <button key={t} className={`tab-item ${tab===i?'active':''}`} onClick={()=>setTab(i)}>{t}</button>
+        ))}
+      </div>
+
+      {tab === 0 && (
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1.2fr',gap:24}}>
+          <div className="card card-pad">
+            <div className="section-title">📅 New Period Entry</div>
+            <div className="section-sub">Fill in the details below</div>
+            <div className="form-row-2">
+              <div className="form-group">
+                <label className="form-label">Start Date *</label>
+                <input className="form-input" type="date" value={form.start_date} onChange={upd('start_date')}/>
+              </div>
+              <div className="form-group">
+                <label className="form-label">End Date</label>
+                <input className="form-input" type="date" value={form.end_date} onChange={upd('end_date')}/>
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Flow Intensity</label>
+              <div style={{display:'flex',gap:8}}>
+                {Object.entries(flowMap).map(([k,v])=>(
+                  <button key={k} onClick={()=>setForm(f=>({...f,flow_intensity:k}))}
+                    style={{flex:1,padding:'10px 4px',borderRadius:var_or(10),border:`2px solid ${form.flow_intensity===k?v.color:'var(--border)'}`,
+                      background:form.flow_intensity===k?v.color+'22':'white',cursor:'pointer',fontSize:12,
+                      fontWeight:form.flow_intensity===k?600:400,color:form.flow_intensity===k?v.color:'var(--ink-soft)',
+                      transition:'all .15s',fontFamily:'var(--font-body)'}}>
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Pain Level: {form.pain_level}/10</label>
+              <div className="range-row">
+                <span style={{fontSize:11,color:'var(--ink-muted)'}}>1</span>
+                <input type="range" min="1" max="10" value={form.pain_level} onChange={upd('pain_level')}/>
+                <span className="range-val">{form.pain_level}</span>
+              </div>
+              <div style={{display:'flex',justifyContent:'space-between',fontSize:11,color:'var(--ink-muted)',marginTop:4}}>
+                <span>Mild</span><span>Severe</span>
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Notes</label>
+              <textarea className="form-textarea" placeholder="Any symptoms, mood changes, or observations…" value={form.notes} onChange={upd('notes')}/>
+            </div>
+            <button className="btn btn-primary btn-block" onClick={logPeriod} disabled={loading}>
+              {loading?<><span className="spin"/>&nbsp;Saving…</>:'🌹 Log Period'}
+            </button>
+          </div>
+
+          <div style={{display:'flex',flexDirection:'column',gap:16}}>
+            {pred && !pred.error && (
+              <div className="card card-pad" style={{background:'linear-gradient(135deg,var(--rose-ultra),var(--plum-pale))'}}>
+                <div className="section-title" style={{marginBottom:16}}>🔮 Next Period Prediction</div>
+                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:16}}>
+                  {[
+                    ['Expected Start', fmtDate(pred.predicted_next_start)],
+                    ['Ovulation', fmtDate(pred.ovulation_date)],
+                    ['Fertile Window', `${fmtShort(pred.fertile_window_start)} – ${fmtShort(pred.fertile_window_end)}`],
+                    ['Avg Cycle', `${pred.avg_cycle_length} days`],
+                  ].map(([k,v])=>(
+                    <div key={k} style={{background:'rgba(255,255,255,.6)',borderRadius:10,padding:12}}>
+                      <div style={{fontSize:11,color:'var(--ink-muted)',marginBottom:3,fontWeight:600,textTransform:'uppercase',letterSpacing:'.5px'}}>{k}</div>
+                      <div style={{fontSize:14,fontWeight:600,color:'var(--ink)'}}>{v}</div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{display:'flex',alignItems:'center',gap:8,fontSize:13}}>
+                  <span>Confidence:</span>
+                  <span className={`stat-chip ${pred.confidence==='high'||pred.confidence==='very_high'?'chip-green':'chip-yellow'}`}>
+                    {pred.confidence}
+                  </span>
+                  <span style={{color:'var(--ink-muted)'}}>· {pred.data_points} cycles tracked</span>
+                </div>
+              </div>
+            )}
+            <div className="card card-pad">
+              <div className="section-title" style={{marginBottom:4}}>Cycle Regularity</div>
+              <div className="section-sub">Standard deviation: {pred?.cycle_sd||0} days</div>
+              <div style={{marginTop:12}}>
+                <div className={`risk-bar-wrap risk-${pred?.cycle_sd<=2?'low':pred?.cycle_sd<=5?'medium':'high'}`}>
+                  <div className="risk-bar-fill" style={{width:`${Math.min(100,Math.max(0,100-(pred?.cycle_sd||0)*10))}%`}}/>
+                </div>
+                <div style={{fontSize:12,color:'var(--ink-soft)',marginTop:6}}>
+                  {pred?.regularity==='very_regular'?'🟢 Very regular — excellent cycle health':
+                   pred?.regularity==='regular'?'🟢 Regular cycle':
+                   pred?.regularity==='somewhat_irregular'?'🟡 Somewhat irregular — consider tracking more months':
+                   '🔴 Irregular — consider consulting a gynaecologist'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 1 && pred && !pred.error && (
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20}}>
+          <div className="card card-pad">
+            <div className="section-title" style={{marginBottom:16}}>📊 Current Cycle Status</div>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+              {[
+                ['Current Day',pred.current_cycle_day,'📅'],
+                ['Current Phase',pred.current_phase,'🌸'],
+                ['Days to Next Period',pred.days_until_next > 0 ? `${pred.days_until_next}d` : 'Overdue','🔮'],
+                ['Days to Ovulation',pred.days_until_ovulation > 0 ? `${pred.days_until_ovulation}d` : 'Passed','🌸'],
+                ['Avg Cycle Length',`${pred.avg_cycle_length}d`,'🔄'],
+                ['Avg Duration',`${pred.avg_period_duration}d`,'📆'],
+              ].map(([k,v,e])=>(
+                <div key={k} style={{background:'var(--surface-2)',borderRadius:10,padding:12}}>
+                  <div style={{fontSize:18,marginBottom:4}}>{e}</div>
+                  <div style={{fontSize:12,color:'var(--ink-muted)',marginBottom:2,fontWeight:600,textTransform:'uppercase',letterSpacing:'.5px'}}>{k}</div>
+                  <div style={{fontSize:15,fontWeight:700,color:'var(--ink)'}}>{v}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="card card-pad">
+            <div className="section-title" style={{marginBottom:12}}>Upcoming Events</div>
+            {[
+              {emoji:'🌱',label:'Follicular phase',date:pred.last_period_start,color:'#e6f0ff'},
+              {emoji:'🌸',label:'Fertile window starts',date:pred.fertile_window_start,color:'var(--teal-pale)'},
+              {emoji:'💚',label:'Ovulation',date:pred.ovulation_date,color:'var(--teal-pale)'},
+              {emoji:'🍂',label:'Luteal phase',date:pred.luteal_phase_start,color:'var(--amber-pale)'},
+              {emoji:'🩸',label:'Next period (predicted)',date:pred.predicted_next_start,color:'var(--rose-pale)'},
+            ].map(ev=>(
+              <div key={ev.label} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 12px',borderRadius:10,background:ev.color,marginBottom:6}}>
+                <span style={{fontSize:22}}>{ev.emoji}</span>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:13.5,fontWeight:600}}>{ev.label}</div>
+                  <div style={{fontSize:12,color:'var(--ink-soft)'}}>{fmtDate(ev.date)}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === 2 && (
+        <div className="card card-pad">
+          <div className="section-title" style={{marginBottom:16}}>Period History</div>
+          {logs.length===0 ? <div className="empty"><div className="empty-emoji">📅</div><div className="empty-title">No periods logged yet</div></div> :
+          <div>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))',gap:12}}>
+              {logs.map(l=>(
+                <div key={l.id} style={{border:'1.5px solid var(--border)',borderRadius:var(--r-sm)||12,padding:16}}>
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+                    <div>
+                      <div style={{fontWeight:700,fontSize:16,fontFamily:'var(--font-display)'}}>{fmtDate(l.start_date)}</div>
+                      <div style={{fontSize:12,color:'var(--ink-soft)',marginTop:3}}>
+                        {l.end_date&&`Ended ${fmtShort(l.end_date)} · `}
+                        {l.period_duration&&`${l.period_duration} days`}
+                        {l.cycle_length&&` · Cycle: ${l.cycle_length}d`}
+                      </div>
+                    </div>
+                    <div style={{textAlign:'right'}}>
+                      <span className={`stat-chip ${l.flow_intensity==='heavy'?'chip-red':l.flow_intensity==='light'?'chip-teal':'chip-rose'}`}>
+                        {l.flow_intensity}
+                      </span>
+                      {l.pain_level && <div style={{fontSize:11,color:'var(--ink-muted)',marginTop:4}}>Pain {l.pain_level}/10</div>}
+                    </div>
+                  </div>
+                  {l.notes && <div style={{fontSize:12,color:'var(--ink-soft)',marginTop:8,borderTop:'1px solid var(--border)',paddingTop:8}}>{l.notes}</div>}
+                </div>
+              ))}
+            </div>
+          </div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// helper to avoid CSS var in inline styles
+function var_or(fallback) { return fallback; }
+
+/* ══════════════════════════════════════════════════════════════
+   SYMPTOM TRACKER
+══════════════════════════════════════════════════════════════ */
+function SymptomTracker({token, toast}) {
+  const SYMS = [
+    {key:'acne',icon:'😤',label:'Acne'},
+    {key:'hair_loss',icon:'💇',label:'Hair Loss'},
+    {key:'excess_hair_growth',icon:'🧔',label:'Excess Hair'},
+    {key:'weight_gain',icon:'⚖️',label:'Weight Gain'},
+    {key:'fatigue',icon:'😴',label:'Fatigue'},
+    {key:'mood_swings',icon:'🌊',label:'Mood Swings'},
+    {key:'bloating',icon:'🫧',label:'Bloating'},
+    {key:'cramps',icon:'🔥',label:'Cramps'},
+    {key:'headache',icon:'🤕',label:'Headache'},
+    {key:'breast_tenderness',icon:'💗',label:'Breast Tender.'},
+    {key:'irregular_periods',icon:'📆',label:'Irregular Periods'},
+    {key:'mood_swings',icon:'😔',label:'Anxiety'},
+  ];
+  const UNIQUE_SYMS = SYMS.filter((s,i,a)=>a.findIndex(x=>x.key===s.key)===i);
+  
+  const [sel, setSel] = useState({});
+  const [date_, setDate] = useState(fmt(today));
+  const [notes, setNotes] = useState('');
+  const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    api('GET','/symptoms',null,token).then(setHistory).catch(()=>setHistory(MOCK_SYMPTOMS));
+  }, [token]);
+
+  const toggle = k => setSel(s=>({...s,[k]:!s[k]}));
+  const activeCount = Object.values(sel).filter(Boolean).length;
+
+  async function save() {
+    setLoading(true);
+    try {
+      const body = {date:date_,notes,...sel};
+      await api('POST','/symptoms',body,token);
+      setHistory(h=>[{...body,id:Date.now()},...h]);
+      setSel({}); setNotes('');
+      toast('Symptoms saved! 💜','success');
+    } catch(e) { toast(e.message,'error'); }
+    setLoading(false);
+  }
+
+  // Trend data
+  const trendData = history.slice(0,7).reverse().map(h=>({
+    date:fmtShort(h.date),
+    symptoms: UNIQUE_SYMS.filter(s=>h[s.key]).length
+  }));
+
+  return (
+    <div className="page-enter">
+      <div className="page-header">
+        <div className="page-eyebrow">Symptom Tracker</div>
+        <h1 className="page-title">Daily Symptom Log</h1>
+        <p className="page-sub">Track your symptoms to identify patterns and get better PCOS insights</p>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1.4fr 1fr',gap:24}}>
+        <div>
+          <div className="card card-pad" style={{marginBottom:16}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+              <div>
+                <div className="section-title">How are you feeling?</div>
+                {activeCount>0 && <span className="stat-chip chip-plum">{activeCount} symptom{activeCount>1?'s':''} selected</span>}
+              </div>
+              <input className="form-input" type="date" value={date_} onChange={e=>setDate(e.target.value)} style={{width:'auto'}}/>
+            </div>
+            <div className="sym-grid">
+              {UNIQUE_SYMS.map(s=>(
+                <div key={s.key} className={`sym-btn ${sel[s.key]?'on':''}`} onClick={()=>toggle(s.key)}>
+                  <span className="sym-icon">{s.icon}</span>
+                  {s.label}
+                </div>
+              ))}
+            </div>
+            <div className="hr"/>
+            <div className="form-group">
+              <label className="form-label">Notes & observations</label>
+              <textarea className="form-textarea" placeholder="How are you really feeling today?" value={notes} onChange={e=>setNotes(e.target.value)}/>
+            </div>
+            <button className="btn btn-primary btn-block" onClick={save} disabled={loading}>
+              {loading?<><span className="spin"/>&nbsp;Saving…</>:'💜 Save Symptoms'}
+            </button>
+          </div>
+        </div>
+
+        <div style={{display:'flex',flexDirection:'column',gap:16}}>
+          <div className="card card-pad">
+            <div className="section-title" style={{marginBottom:4}}>Symptom Trend</div>
+            <div className="section-sub">Daily symptom count (last 7 days)</div>
+            <div className="chart-area" style={{height:160}}>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={trendData} margin={{top:5,right:5,bottom:0,left:-20}}>
+                  <defs>
+                    <linearGradient id="symGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="var(--plum)" stopOpacity={0.2}/>
+                      <stop offset="95%" stopColor="var(--plum)" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)"/>
+                  <XAxis dataKey="date" tick={{fontSize:10}}/>
+                  <YAxis tick={{fontSize:10}} allowDecimals={false}/>
+                  <Tooltip contentStyle={{borderRadius:10,fontSize:12}}/>
+                  <Area type="monotone" dataKey="symptoms" stroke="var(--plum)" fill="url(#symGrad)" strokeWidth={2.5} name="Symptoms"/>
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="card card-pad">
+            <div className="section-title" style={{marginBottom:12}}>Recent Entries</div>
+            {history.length === 0 ? <div className="empty" style={{padding:24}}><div className="empty-emoji">💜</div><div className="empty-body">No entries yet</div></div> :
+            <div className="scroll">
+              {history.slice(0,8).map(h=>{
+                const active = UNIQUE_SYMS.filter(s=>h[s.key]);
+                return (
+                  <div key={h.id||h.date} style={{padding:'10px 0',borderBottom:'1px solid var(--border)'}}>
+                    <div style={{fontSize:13,fontWeight:600,marginBottom:5}}>{fmtDate(h.date)}</div>
+                    <div style={{display:'flex',flexWrap:'wrap',gap:4}}>
+                      {active.length===0 ? <span style={{fontSize:12,color:'var(--ink-muted)'}}>No symptoms logged</span> :
+                       active.map(s=>(
+                         <span key={s.key} style={{fontSize:11,background:'var(--plum-pale)',color:'var(--plum)',padding:'2px 8px',borderRadius:20,fontWeight:600}}>
+                           {s.icon} {s.label}
+                         </span>
+                       ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PCOS ASSESSMENT
+══════════════════════════════════════════════════════════════ */
+function PCOSAssessment({token, toast, user}) {
+  const [form, setForm] = useState({
+    cycle_length:28,bmi:user?.bmi||22,acne:0,excess_hair_growth:0,
+    weight_gain:0,irregular_periods:0,hair_loss:0,fatigue:0
+  });
+  const [result, setResult] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    api('GET','/pcos/history',null,token).then(setHistory).catch(()=>setHistory(MOCK_PCOS_HISTORY));
+  }, [token]);
+
+  async function assess() {
+    setLoading(true);
+    try {
+      const d = await api('POST','/pcos/predict',form,token);
+      setResult(d);
+      setHistory(h=>[d,...h.slice(0,9)]);
+      toast('Assessment complete! 🧬','success');
+    } catch(e) { toast(e.message,'error'); }
+    setLoading(false);
+  }
+
+  const sliders = [
+    {key:'bmi',label:'BMI',min:15,max:50,step:0.1,unit:''},
+    {key:'cycle_length',label:'Average Cycle Length',min:15,max:90,unit:'d'},
+    {key:'acne',label:'Acne Severity',min:0,max:3,unit:' /3'},
+    {key:'excess_hair_growth',label:'Excess Hair Growth',min:0,max:3,unit:' /3'},
+    {key:'weight_gain',label:'Unexplained Weight Gain',min:0,max:3,unit:' /3'},
+    {key:'irregular_periods',label:'Irregular Periods',min:0,max:3,unit:' /3'},
+    {key:'hair_loss',label:'Hair Loss / Thinning',min:0,max:3,unit:' /3'},
+    {key:'fatigue',label:'Fatigue Level',min:0,max:3,unit:' /3'},
+  ];
+
+  const riskData = history.slice(0,6).reverse().map(h=>({
+    date: fmtShort(h.assessment_date||fmt(today)),
+    score: Math.round((h.risk_score||0)*100)
+  }));
+
+  const radarData = [
+    {metric:'Cycle', val: Math.min((form.cycle_length>35?3:form.cycle_length>32?2:form.cycle_length>28?1:0)/3*100,100)},
+    {metric:'Acne', val: form.acne/3*100},
+    {metric:'Hair', val: form.excess_hair_growth/3*100},
+    {metric:'Weight', val: form.weight_gain/3*100},
+    {metric:'Periods', val: form.irregular_periods/3*100},
+    {metric:'Fatigue', val: form.fatigue/3*100},
+  ];
+
+  return (
+    <div className="page-enter">
+      <div className="page-header">
+        <div className="page-eyebrow">PCOS Assessment</div>
+        <h1 className="page-title">PCOS/PCOD Risk Analysis</h1>
+        <p className="page-sub">AI-powered risk assessment using your health indicators. For screening purposes only — consult a doctor for diagnosis.</p>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:24}}>
+        <div className="card card-pad">
+          <div className="section-title" style={{marginBottom:4}}>🔬 Health Indicators</div>
+          <div className="section-sub">Rate severity: 0 = none · 1 = mild · 2 = moderate · 3 = severe</div>
+          <div style={{marginTop:16}}>
+            {sliders.map(s=>(
+              <div className="form-group" key={s.key}>
+                <label className="form-label" style={{display:'flex',justifyContent:'space-between'}}>
+                  <span>{s.label}</span>
+                  <strong style={{color:'var(--plum)'}}>{form[s.key]}{s.unit}</strong>
+                </label>
+                <div className="range-row">
+                  <span style={{fontSize:11,color:'var(--ink-muted)'}}>{s.min}</span>
+                  <input type="range" min={s.min} max={s.max} step={s.step||1} value={form[s.key]}
+                    onChange={e=>setForm(f=>({...f,[s.key]:+e.target.value}))}/>
+                  <span style={{fontSize:11,color:'var(--ink-muted)'}}>{s.max}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <button className="btn btn-primary btn-block" onClick={assess} disabled={loading}>
+            {loading?<><span className="spin"/>&nbsp;Analysing…</>:'🧬 Run Assessment'}
+          </button>
+        </div>
+
+        <div style={{display:'flex',flexDirection:'column',gap:16}}>
+          {/* Radar chart */}
+          <div className="card card-pad">
+            <div className="section-title" style={{marginBottom:8}}>Symptom Profile</div>
+            <div className="chart-area" style={{height:200}}>
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart data={radarData} outerRadius="70%">
+                  <PolarGrid stroke="var(--border)"/>
+                  <PolarAngleAxis dataKey="metric" tick={{fontSize:11,fill:'var(--ink-soft)'}}/>
+                  <Radar name="Score" dataKey="val" stroke="var(--plum)" fill="var(--plum)" fillOpacity={0.2} strokeWidth={2}/>
+                  <Tooltip formatter={v=>`${v.toFixed(0)}%`} contentStyle={{borderRadius:10,fontSize:12}}/>
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {result ? (
+            <div className="card card-pad">
+              <div className="section-title" style={{marginBottom:12}}>Assessment Result</div>
+              <div style={{textAlign:'center',padding:'12px 0'}}>
+                <div style={{fontSize:52}}>{result.risk_level==='low'?'🟢':result.risk_level==='medium'?'🟡':'🔴'}</div>
+                <div style={{fontFamily:'var(--font-display)',fontSize:28,fontWeight:700,marginTop:6,
+                  color:result.risk_level==='low'?'var(--teal)':result.risk_level==='medium'?'var(--amber)':'var(--rouge)'}}>
+                  {result.risk_level?.toUpperCase()} RISK
+                </div>
+                <div style={{fontSize:14,color:'var(--ink-soft)',marginTop:4}}>{result.probability_pct?.toFixed(1)}% probability</div>
+              </div>
+              <div className={`risk-bar-wrap risk-${result.risk_level}`} style={{marginBottom:12}}>
+                <div className="risk-bar-fill" style={{width:`${(result.risk_score||0)*100}%`}}/>
+              </div>
+              <div className={`alert alert-${result.risk_level==='low'?'success':result.risk_level==='medium'?'warn':'error'}`}>
+                💡 {result.recommendations}
+              </div>
+            </div>
+          ) : (
+            <div className="card card-pad">
+              <div className="empty" style={{padding:32}}>
+                <div className="empty-emoji">🔬</div>
+                <div className="empty-title">Run Assessment</div>
+                <div className="empty-body">Adjust the sliders and click Run Assessment for your personalised PCOS risk analysis</div>
+              </div>
+            </div>
+          )}
+
+          {history.length > 0 && (
+            <div className="card card-pad">
+              <div className="section-title" style={{marginBottom:8}}>Risk Trend</div>
+              <div className="chart-area" style={{height:140}}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={riskData} margin={{top:5,right:5,bottom:0,left:-20}}>
+                    <defs>
+                      <linearGradient id="riskGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="var(--rouge)" stopOpacity={.2}/>
+                        <stop offset="95%" stopColor="var(--rouge)" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)"/>
+                    <XAxis dataKey="date" tick={{fontSize:10}}/>
+                    <YAxis domain={[0,100]} tick={{fontSize:10}}/>
+                    <Tooltip formatter={v=>`${v}%`} contentStyle={{borderRadius:10,fontSize:12}}/>
+                    <Area type="monotone" dataKey="score" stroke="var(--rouge)" fill="url(#riskGrad)" strokeWidth={2.5} name="Risk %"/>
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DIET PLANNER
+══════════════════════════════════════════════════════════════ */
+function DietPlanner({token, toast}) {
+  const [plan, setPlan] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [tab, setTab] = useState(0);
+
+  useEffect(()=>{
+    api('GET','/diet/history',null,token).then(h=>{setHistory(h);if(h?.length)setPlan(h[0])}).catch(()=>{setHistory([MOCK_DIET]);setPlan(MOCK_DIET)});
+  },[token]);
+
+  async function recommend() {
+    setLoading(true);
+    try {
+      const d = await api('GET','/diet/recommend',null,token);
+      setPlan(d); setHistory(h=>[d,...h.slice(0,6)]);
+      toast('Diet plan updated! 🥗','success');
+    } catch(e) { toast(e.message,'error'); }
+    setLoading(false);
+  }
+
+  const meals=[
+    {key:'breakfast',icon:'🌅',label:'Breakfast',bg:'#fffbf0'},
+    {key:'lunch',icon:'☀️',label:'Lunch',bg:'#f0fff8'},
+    {key:'dinner',icon:'🌙',label:'Dinner',bg:'#f0f0ff'},
+    {key:'snacks',icon:'🍎',label:'Snacks & Drinks',bg:'#fff0f8'},
+  ];
+
+  const phaseInfo={
+    menstrual:{emoji:'🌹',tip:'Iron replenishment phase. Anti-inflammatory focus.'},
+    follicular:{emoji:'🌱',tip:'Estrogen rises. Fermented and antioxidant-rich foods.'},
+    ovulation:{emoji:'🌸',tip:'Peak metabolism. Zinc and fibre-forward eating.'},
+    luteal:{emoji:'🍂',tip:'Magnesium and B6 reduce PMS. Low-GI for mood stability.'},
+  };
+
+  return (
+    <div className="page-enter">
+      <div className="page-header" style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',flexWrap:'wrap',gap:12}}>
+        <div>
+          <div className="page-eyebrow">Diet Planner</div>
+          <h1 className="page-title">Personalised Nutrition</h1>
+          <p className="page-sub">Phase-optimised and PCOS-aware meal plans tailored to your cycle</p>
+        </div>
+        <button className="btn btn-primary" onClick={recommend} disabled={loading}>
+          {loading?<><span className="spin"/>&nbsp;Loading…</>:'🥗 Get Today\'s Plan'}
+        </button>
+      </div>
+
+      <div className="tab-row">
+        {["Today's Plan","Weekly View","Supplements"].map((t,i)=>(
+          <button key={t} className={`tab-item ${tab===i?'active':''}`} onClick={()=>setTab(i)}>{t}</button>
+        ))}
+      </div>
+
+      {tab===0 && plan && (
+        <div>
+          {/* Header strip */}
+          <div style={{background:'linear-gradient(135deg,var(--rose-ultra),var(--plum-pale))',borderRadius:'var(--r-lg)',padding:20,marginBottom:20,border:'1px solid var(--border)'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
+              <div>
+                <div style={{fontSize:12,fontWeight:700,textTransform:'uppercase',letterSpacing:'1px',color:'var(--ink-muted)',marginBottom:4}}>
+                  {phaseInfo[plan.cycle_phase]?.emoji} {plan.cycle_phase?.charAt(0).toUpperCase()+plan.cycle_phase?.slice(1)} Phase
+                  {plan.pcos_optimized && <span className="stat-chip chip-plum" style={{marginLeft:8}}>PCOS Optimised</span>}
+                  {plan.glycemic_focus && <span className="stat-chip chip-amber" style={{marginLeft:6}}>Low-GI Focus</span>}
+                  {plan.iron_focus && <span className="stat-chip chip-red" style={{marginLeft:6}}>Iron Focus</span>}
+                </div>
+                <div style={{fontFamily:'var(--font-display)',fontSize:26,fontWeight:700}}>
+                  {plan.calories?.toLocaleString()} kcal / day
+                </div>
+                <div style={{fontSize:13,color:'var(--ink-soft)',marginTop:4}}>{phaseInfo[plan.cycle_phase]?.tip}</div>
+              </div>
+              {/* Macro rings */}
+              <div className="macro-row" style={{flexShrink:0}}>
+                {[['protein_g','Protein','g','var(--rouge)'],['carbs_g','Carbs','g','var(--plum)'],['fat_g','Fat','g','var(--teal)']].map(([k,l,u,c])=>(
+                  <div key={k} className="macro-item">
+                    <div className="macro-val" style={{color:c}}>{plan[k]}</div>
+                    <div className="macro-name">{l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Meals grid */}
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:20}}>
+            {meals.map(m=>(
+              <div key={m.key} className="meal-card" style={{background:m.bg}}>
+                <div className="meal-header">
+                  <span className="meal-emoji">{m.icon}</span>
+                  <span className="meal-type-label">{m.label}</span>
+                </div>
+                <div className="meal-text">{plan[m.key]}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Extras */}
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:14}}>
+            <div className="card card-pad">
+              <div style={{fontSize:13,fontWeight:700,color:'var(--teal)',marginBottom:8}}>💧 Hydration</div>
+              <div style={{fontSize:13,color:'var(--ink)',lineHeight:1.5}}>{plan.hydration}</div>
+            </div>
+            <div className="card card-pad">
+              <div style={{fontSize:13,fontWeight:700,color:'var(--plum)',marginBottom:8}}>💊 Supplements</div>
+              <div style={{fontSize:13,color:'var(--ink)',lineHeight:1.5}}>{plan.supplements}</div>
+            </div>
+            <div className="card card-pad">
+              <div style={{fontSize:13,fontWeight:700,color:'var(--rouge)',marginBottom:8}}>🚫 Avoid Today</div>
+              <div style={{fontSize:13,color:'var(--ink)',lineHeight:1.5}}>{plan.foods_to_avoid}</div>
+            </div>
+          </div>
+
+          {plan.tips && plan.tips.length > 0 && (
+            <div className="card card-pad" style={{marginTop:14}}>
+              <div style={{fontWeight:700,fontSize:14,marginBottom:10}}>💡 Nutritional Tips</div>
+              {plan.tips.map((t,i)=>(
+                <div key={i} style={{display:'flex',gap:10,padding:'8px 0',borderBottom:i<plan.tips.length-1?'1px solid var(--border)':'none'}}>
+                  <span style={{color:'var(--plum)',fontWeight:700,flexShrink:0}}>{i+1}.</span>
+                  <span style={{fontSize:13,color:'var(--ink)',lineHeight:1.5}}>{t}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab===0 && !plan && (
+        <div className="card card-pad">
+          <div className="empty">
+            <div className="empty-emoji">🥗</div>
+            <div className="empty-title">No plan yet</div>
+            <div className="empty-body">Click "Get Today's Plan" to generate your personalised nutrition plan</div>
+          </div>
+        </div>
+      )}
+
+      {tab===1 && (
+        <div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:16}}>
+            {history.length===0 ? <div className="empty"><div className="empty-emoji">📅</div><div className="empty-body">No history yet</div></div>
+            : history.map((h,i)=>(
+              <div key={i} className="card card-pad">
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+                  <div>
+                    <div style={{fontFamily:'var(--font-display)',fontSize:16,fontWeight:600}}>{fmtDate(h.plan_date||fmt(today))}</div>
+                    <div style={{fontSize:12,color:'var(--ink-muted)',marginTop:2}}>Day {h.cycle_day||'?'} · {h.cycle_phase}</div>
+                  </div>
+                  <span className={`stat-chip ${h.pcos_optimized?'chip-plum':'chip-teal'}`}>
+                    {h.pcos_optimized?'PCOS':'Normal'}
+                  </span>
+                </div>
+                <div style={{fontSize:12,color:'var(--ink-soft)',marginBottom:4}}>🌅 {h.breakfast?.slice(0,60)}…</div>
+                <div style={{fontSize:13,fontWeight:700,color:'var(--ink)',marginTop:6}}>{h.calories?.toLocaleString()} kcal</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab===2 && (
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20}}>
+          {[
+            {phase:'Menstrual',emoji:'🌹',color:'var(--rouge)',sups:'Iron + Vitamin C · Magnesium glycinate 300mg · Omega-3 1000mg',desc:'Replenish losses, ease cramps'},
+            {phase:'Follicular',emoji:'🌱',color:'#3b82f6',sups:'B-complex · Zinc 15mg · Probiotic · Folate',desc:'Support estrogen metabolism'},
+            {phase:'Ovulation',emoji:'🌸',color:'var(--teal)',sups:'Vitamin D3 2000IU · Omega-3 · Antioxidant Complex · Zinc',desc:'Protect follicle quality'},
+            {phase:'Luteal',emoji:'🍂',color:'var(--amber)',sups:'Magnesium glycinate 400mg · Vitamin B6 50mg · Evening Primrose Oil',desc:'Reduce PMS symptoms'},
+          ].map(p=>(
+            <div key={p.phase} className="card card-pad" style={{borderTop:`4px solid ${p.color}`}}>
+              <div style={{display:'flex',gap:10,alignItems:'center',marginBottom:12}}>
+                <span style={{fontSize:28}}>{p.emoji}</span>
+                <div>
+                  <div style={{fontFamily:'var(--font-display)',fontWeight:600,fontSize:17}}>{p.phase} Phase</div>
+                  <div style={{fontSize:12,color:'var(--ink-muted)'}}>{p.desc}</div>
+                </div>
+              </div>
+              {p.sups.split(' · ').map(s=>(
+                <div key={s} style={{display:'flex',alignItems:'center',gap:8,padding:'6px 0',borderBottom:'1px solid var(--border)',fontSize:13}}>
+                  <span style={{color:p.color,fontWeight:600}}>✓</span>{s}
+                </div>
+              ))}
+              {plan?.condition==='pcos'&&<div className="alert alert-info" style={{marginTop:10,fontSize:12}}>PCOS extra: Inositol (Myo+D-Chiro 4g) · Vitex 400mg</div>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
+   HEALTH ANALYTICS
+══════════════════════════════════════════════════════════════ */
+function HealthAnalytics({token, toast}) {
+  const [periods, setPeriods] = useState(MOCK_PERIODS);
+  const [symptoms, setSymptoms] = useState(MOCK_SYMPTOMS);
+  const [pcos, setPcos] = useState(MOCK_PCOS_HISTORY);
+  const [stats, setStats] = useState(MOCK_STATS);
+
+  useEffect(()=>{
+    api('GET','/periods',null,token).then(setPeriods).catch(()=>{});
+    api('GET','/symptoms',null,token).then(setSymptoms).catch(()=>{});
+    api('GET','/pcos/history',null,token).then(setPcos).catch(()=>{});
+    api('GET','/periods/stats',null,token).then(setStats).catch(()=>{});
+  },[token]);
+
+  const cycleData = periods.slice().reverse().map((p,i)=>({
+    name:`C${i+1}`,length:p.cycle_length||28,pain:p.pain_level||0,duration:p.period_duration||5,
+    date:fmtShort(p.start_date)
+  }));
+
+  const SYMS = ['acne','fatigue','mood_swings','bloating','cramps','headache','hair_loss'];
+  const symRadarData = SYMS.map(k=>({
+    name:k.replace('_',' '),
+    frequency: symptoms.length ? Math.round(symptoms.filter(s=>s[k]).length/symptoms.length*100) : 0
+  }));
+
+  const pcosData = pcos.slice().reverse().map((p,i)=>({
+    date:fmtShort(p.assessment_date||fmt(today)),
+    risk:Math.round((p.risk_score||0)*100),
+    bmi:p.bmi||22
+  }));
+
+  const COLORS = ['#c84b6e','#7c3aaa','#1d9e86','#c97d1b','#3b82f6','#ef4444','#10b981'];
+
+  const flowData=[
+    {name:'Light',value:periods.filter(p=>p.flow_intensity==='light').length,color:'#f5c6d3'},
+    {name:'Medium',value:periods.filter(p=>p.flow_intensity==='medium').length,color:'#c84b6e'},
+    {name:'Heavy',value:periods.filter(p=>p.flow_intensity==='heavy').length,color:'#7c1a36'},
+  ].filter(d=>d.value>0);
+
+  const symTopData = SYMS.map(k=>({
+    name:k.replace('_',' '),
+    count:symptoms.filter(s=>s[k]).length,
+    pct: symptoms.length ? Math.round(symptoms.filter(s=>s[k]).length/symptoms.length*100) : 0
+  })).sort((a,b)=>b.count-a.count).slice(0,6);
+
+  return (
+    <div className="page-enter">
+      <div className="page-header">
+        <div className="page-eyebrow">Analytics</div>
+        <h1 className="page-title">Health Analytics</h1>
+        <p className="page-sub">Deep insights into your cycle, symptoms, and PCOS indicators</p>
+      </div>
+
+      {/* Summary stats */}
+      <div className="stats-row" style={{marginBottom:20}}>
+        {[
+          ['Avg Cycle',`${stats.cycle_length?.average||28}d`,'🔄','chip-plum'],
+          ['Regularity',(stats.regularity||'—').replace('_',' '),'📊','chip-green'],
+          ['Avg Pain',`${stats.pain?.average||'—'}/10`,'😣','chip-amber'],
+          ['Cycles Tracked',stats.total_cycles_logged||0,'📅','chip-rose'],
+        ].map(([k,v,e,c])=>(
+          <div key={k} className="stat">
+            <div className="stat-bg">{e}</div>
+            <div className="stat-label">{k}</div>
+            <div className="stat-value" style={{fontSize:22,marginTop:4}}>{v}</div>
+            <span className={`stat-chip ${c}`}>{v}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Cycle length chart */}
+      <div className="analytics-grid" style={{marginBottom:20}}>
+        <div className="card card-pad">
+          <div className="card-header">
+            <div><div className="card-title">Cycle Length History</div><div className="card-sub">Days per cycle</div></div>
+          </div>
+          <div className="chart-area">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={cycleData} margin={{top:5,right:5,bottom:0,left:-20}}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)"/>
+                <XAxis dataKey="date" tick={{fontSize:11,fill:'var(--ink-muted)'}}/>
+                <YAxis domain={[20,40]} tick={{fontSize:11}}/>
+                <Tooltip contentStyle={{borderRadius:10,fontSize:12}} cursor={{fill:'var(--rose-ultra)'}}/>
+                <Bar dataKey="length" radius={[6,6,0,0]} name="Cycle (d)">
+                  {cycleData.map((_,i)=><Cell key={i} fill={`hsl(${340-i*12},65%,60%)`}/>)}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="card card-pad">
+          <div className="card-header">
+            <div><div className="card-title">Pain & Duration Trend</div><div className="card-sub">Across cycles</div></div>
+          </div>
+          <div className="chart-area">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={cycleData} margin={{top:5,right:5,bottom:0,left:-20}}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)"/>
+                <XAxis dataKey="date" tick={{fontSize:11}}/>
+                <YAxis tick={{fontSize:11}}/>
+                <Tooltip contentStyle={{borderRadius:10,fontSize:12}}/>
+                <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:11}}/>
+                <Line type="monotone" dataKey="pain" stroke="var(--rouge)" strokeWidth={2.5} dot={{r:4}} name="Pain /10"/>
+                <Line type="monotone" dataKey="duration" stroke="var(--plum)" strokeWidth={2} strokeDasharray="4 2" dot={{r:3}} name="Duration (d)"/>
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Symptom analysis */}
+      <div className="analytics-grid" style={{marginBottom:20}}>
+        <div className="card card-pad">
+          <div className="card-header">
+            <div><div className="card-title">Symptom Frequency</div><div className="card-sub">% of logs with each symptom</div></div>
+          </div>
+          <div className="chart-area">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={symTopData} layout="vertical" margin={{top:5,right:20,bottom:0,left:20}}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)"/>
+                <XAxis type="number" domain={[0,100]} tick={{fontSize:11}} tickFormatter={v=>`${v}%`}/>
+                <YAxis type="category" dataKey="name" tick={{fontSize:11}} width={80}/>
+                <Tooltip formatter={v=>`${v}%`} contentStyle={{borderRadius:10,fontSize:12}}/>
+                <Bar dataKey="pct" radius={[0,6,6,0]} name="Frequency">
+                  {symTopData.map((_,i)=><Cell key={i} fill={COLORS[i%COLORS.length]}/>)}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="card card-pad">
+          <div className="card-header">
+            <div><div className="card-title">Symptom Radar</div><div className="card-sub">Overall symptom profile</div></div>
+          </div>
+          <div className="chart-area">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart data={symRadarData} outerRadius="75%">
+                <PolarGrid stroke="var(--border)"/>
+                <PolarAngleAxis dataKey="name" tick={{fontSize:10,fill:'var(--ink-soft)'}}/>
+                <Radar name="Frequency %" dataKey="frequency" stroke="var(--plum)" fill="var(--plum)" fillOpacity={0.25} strokeWidth={2}/>
+                <Tooltip formatter={v=>`${v}%`} contentStyle={{borderRadius:10,fontSize:12}}/>
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* PCOS risk + flow distribution */}
+      <div className="analytics-grid">
+        <div className="card card-pad">
+          <div className="card-header">
+            <div><div className="card-title">PCOS Risk Trend</div><div className="card-sub">Assessment scores over time</div></div>
+          </div>
+          {pcosData.length === 0 ? <div className="empty" style={{padding:32}}><div className="empty-emoji">🧬</div><div className="empty-body">No PCOS assessments yet</div></div> :
+          <div className="chart-area">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={pcosData} margin={{top:5,right:5,bottom:0,left:-20}}>
+                <defs>
+                  <linearGradient id="riskAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--rouge)" stopOpacity={.25}/>
+                    <stop offset="95%" stopColor="var(--rouge)" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)"/>
+                <XAxis dataKey="date" tick={{fontSize:11}}/>
+                <YAxis domain={[0,100]} tick={{fontSize:11}} tickFormatter={v=>`${v}%`}/>
+                <Tooltip formatter={v=>`${v}%`} contentStyle={{borderRadius:10,fontSize:12}}/>
+                <Area type="monotone" dataKey="risk" stroke="var(--rouge)" fill="url(#riskAreaGrad)" strokeWidth={2.5} name="Risk Score"/>
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>}
+        </div>
+
+        <div className="card card-pad">
+          <div className="card-header">
+            <div><div className="card-title">Flow Distribution</div><div className="card-sub">Light vs Medium vs Heavy</div></div>
+          </div>
+          {flowData.length === 0 ? <div className="empty" style={{padding:32}}><div className="empty-emoji">🩸</div><div className="empty-body">No flow data yet</div></div> :
+          <div className="chart-area">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={flowData} cx="50%" cy="50%" outerRadius={75} dataKey="value" nameKey="name" label={({name,value})=>`${name}: ${value}`} labelLine={false}>
+                  {flowData.map((d,i)=><Cell key={i} fill={d.color}/>)}
+                </Pie>
+                <Tooltip contentStyle={{borderRadius:10,fontSize:12}}/>
+                <Legend iconType="circle" iconSize={10} wrapperStyle={{fontSize:12}}/>
+              </PieChart>
+            </ResponsiveContainer>
+          </div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
+   REMINDERS
+══════════════════════════════════════════════════════════════ */
+function Reminders({token, user}) {
+  const [pred, setPred] = useState(null);
+  const [pcos, setPcos] = useState(null);
+  const [notifPerm, setNotifPerm] = useState(typeof Notification!=='undefined'?Notification.permission:'denied');
+
+  useEffect(()=>{
+    api('GET','/periods/predict',null,token).then(setPred).catch(()=>setPred(MOCK_PREDICTION));
+    api('GET','/pcos/history',null,token).then(h=>{if(h?.length)setPcos(h[0])}).catch(()=>{});
+  },[token]);
+
+  async function requestNotif() {
+    if(typeof Notification==='undefined'){alert('Browser notifications not supported');return;}
+    const perm = await Notification.requestPermission();
+    setNotifPerm(perm);
+    if(perm==='granted') {
+      new Notification('AuraCycle 🌸', {body:'Notifications enabled! You\'ll receive cycle reminders.',icon:'/favicon.ico'});
+    }
+  }
+
+  function testNotif(title,body) {
+    if(notifPerm==='granted') new Notification(title,{body});
+    else alert(`[Notification Preview]\n${title}\n${body}`);
+  }
+
+  // Generate reminders from prediction
+  const reminders = useMemo(()=>{
+    if(!pred) return [];
+    const today = new Date();
+    const rems = [];
+    
+    if(pred.predicted_next_start) {
+      const daysUntil = pred.days_until_next;
+      if(daysUntil>0&&daysUntil<=7) rems.push({emoji:'🩸',title:`Period in ${daysUntil} days`,body:`Expected ${fmtDate(pred.predicted_next_start)}. Stock up on essentials!`,priority:'high',category:'cycle',date:fmt(addDays(today,0))});
+      if(daysUntil>7&&daysUntil<=14) rems.push({emoji:'📅',title:'Period in 2 weeks',body:`Your period is due around ${fmtDate(pred.predicted_next_start)}.`,priority:'medium',category:'cycle',date:fmt(addDays(today,0))});
+    }
+    if(pred.days_until_ovulation>0&&pred.days_until_ovulation<=3) rems.push({emoji:'🌸',title:'Ovulation approaching',body:`Fertile window: ${fmtShort(pred.fertile_window_start)} – ${fmtShort(pred.fertile_window_end)}`,priority:'medium',category:'cycle',date:fmt(addDays(today,0))});
+    
+    const phase = pred.current_phase||'follicular';
+    rems.push({emoji:'💧',title:'Daily hydration',body:{menstrual:'2.5L + ginger/raspberry leaf tea. Avoid caffeine today.',follicular:'2.5L + green tea for antioxidants.',ovulation:'3L today — cervical health depends on hydration!',luteal:'2.5L + chamomile. Cut caffeine to ease PMS.'}[phase]||'Stay hydrated! 2.5L water minimum.',priority:'low',category:'lifestyle',date:fmt(today)});
+    rems.push({emoji:'🏃‍♀️',title:`${phase.charAt(0).toUpperCase()+phase.slice(1)} phase workout`,body:{menstrual:'Gentle yoga or short walk. Rest if needed.',follicular:'Great day for cardio or strength training!',ovulation:'Your peak energy phase — go hard at the gym!',luteal:'Pilates, swimming, or moderate walk.'}[phase]||'30 min movement benefits hormonal health.',priority:'low',category:'lifestyle',date:fmt(today)});
+    rems.push({emoji:'💊',title:'Daily supplements',body:`${pred.current_phase==='menstrual'?'Iron + Vit C, Magnesium':pred.current_phase==='follicular'?'B-complex, Zinc, Probiotic':pred.current_phase==='ovulation'?'Vitamin D3, Omega-3, Antioxidants':'Magnesium glycinate, B6, Evening Primrose'}`,priority:'medium',category:'health',date:fmt(today)});
+    rems.push({emoji:'📊',title:'Log today\'s symptoms',body:'30 seconds of tracking = better AI insights over time.',priority:'low',category:'health',date:fmt(today)});
+    rems.push({emoji:'🥗',title:'Check your meal plan',body:`You're in ${phase} phase — your optimised diet plan awaits.`,priority:'low',category:'nutrition',date:fmt(today)});
+    if(pcos?.risk_level==='high'||pcos?.risk_level==='medium') {
+      rems.push({emoji:'🍵',title:'Spearmint tea',body:'3 cups of spearmint tea today. RCT-proven to reduce free androgens in PCOS.',priority:'medium',category:'pcos',date:fmt(today)});
+      rems.push({emoji:'🩺',title:'Low-GI reminder',body:'Keep all meals low-glycaemic today. Insulin management is the cornerstone of PCOS control.',priority:'medium',category:'pcos',date:fmt(today)});
+    }
+    rems.push({emoji:'😴',title:'Sleep quality',body:'7–9 hours of sleep balances cortisol, ghrelin, and reproductive hormones.',priority:'low',category:'lifestyle',date:fmt(addDays(today,0))});
+    rems.push({emoji:'🧘',title:'Stress management',body:'High cortisol disrupts the HPG axis. Even 10 min of mindfulness makes a measurable difference.',priority:'low',category:'lifestyle',date:fmt(addDays(today,1))});
+    
+    return rems;
+  }, [pred, pcos]);
+
+  const prioritySort = {high:0,medium:1,low:2};
+  const sorted = [...reminders].sort((a,b)=>prioritySort[a.priority]-prioritySort[b.priority]);
+
+  const categories = ['all','cycle','health','pcos','lifestyle','nutrition'];
+  const [catFilter, setCatFilter] = useState('all');
+  const filtered = catFilter==='all' ? sorted : sorted.filter(r=>r.category===catFilter);
+
+  return (
+    <div className="page-enter">
+      <div className="page-header" style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',flexWrap:'wrap',gap:12}}>
+        <div>
+          <div className="page-eyebrow">Reminders</div>
+          <h1 className="page-title">Smart Health Reminders</h1>
+          <p className="page-sub">Personalised alerts based on your cycle phase and health profile</p>
+        </div>
+        <button className={`btn ${notifPerm==='granted'?'btn-secondary':'btn-primary'}`} onClick={requestNotif}>
+          {notifPerm==='granted'?'🔔 Notifications On':'🔔 Enable Notifications'}
+        </button>
+      </div>
+
+      {notifPerm!=='granted' && (
+        <div className="alert alert-info" style={{marginBottom:20}}>
+          💡 Enable browser notifications to receive cycle reminders, ovulation alerts, and supplement prompts automatically.
+        </div>
+      )}
+
+      {/* Category filter */}
+      <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:20}}>
+        {categories.map(c=>(
+          <button key={c} className={`btn btn-sm ${catFilter===c?'btn-secondary':'btn-ghost'}`} onClick={()=>setCatFilter(c)}>
+            {c.charAt(0).toUpperCase()+c.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      <div>
+        {filtered.length===0 ? <div className="empty"><div className="empty-emoji">🔔</div><div className="empty-title">No reminders in this category</div></div> :
+        filtered.map((r,i)=>(
+          <div key={i} className={`reminder ${r.priority}`}>
+            <div className="rem-emoji">{r.emoji}</div>
+            <div style={{flex:1}}>
+              <div className="rem-title">{r.title}</div>
+              <div className="rem-body">{r.body}</div>
+              <div className="rem-meta">
+                <span className={`stat-chip ${r.priority==='high'?'chip-red':r.priority==='medium'?'chip-plum':'chip-teal'}`} style={{fontSize:10}}>{r.priority}</span>
+                &nbsp;· {r.category} · {fmtDate(r.date)}
+              </div>
+            </div>
+            {notifPerm==='granted' && (
+              <button className="btn btn-ghost btn-sm" style={{flexShrink:0}} onClick={()=>testNotif(r.title,r.body)}>
+                Test
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Advanced AI features promo */}
+      <div style={{marginTop:32}}>
+        <div className="section-title" style={{marginBottom:16}}>🚀 Coming Soon: AI-Powered Features</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))',gap:12}}>
+          {[
+            {icon:'🤖',title:'AI Symptom Analysis',desc:'Natural language symptom logging with pattern detection'},
+            {icon:'🧠',title:'Hormone Health Score',desc:'Composite scoring across all biomarkers'},
+            {icon:'🌙',title:'Sleep-Cycle Correlation',desc:'Connect sleep quality to cycle symptoms'},
+            {icon:'📸',title:'Acne Photo Tracker',desc:'Visual acne progression linked to cycle phase'},
+            {icon:'🩸',title:'Continuous Glucose Monitor',desc:'Blood sugar trends across your cycle'},
+            {icon:'💬',title:'AI Health Coach',desc:'Chat-based symptom analysis and advice'},
+          ].map(f=>(
+            <div key={f.title} style={{background:'var(--surface-2)',border:'1.5px solid var(--border)',borderRadius:12,padding:16,opacity:.75}}>
+              <div style={{fontSize:26,marginBottom:8}}>{f.icon}</div>
+              <div style={{fontSize:13.5,fontWeight:600,marginBottom:4}}>{f.title}</div>
+              <div style={{fontSize:12,color:'var(--ink-muted)'}}>{f.desc}</div>
+              <span className="stat-chip chip-plum" style={{marginTop:8,fontSize:10}}>Soon</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MAIN APP SHELL
+══════════════════════════════════════════════════════════════ */
+function App() {
+  const [token, setToken] = useState(()=>localStorage.getItem('ac_token'));
+  const [user,  setUser]  = useState(()=>{try{return JSON.parse(localStorage.getItem('ac_user'))||null}catch{return null}});
+  const [page, setPage]   = useState('dashboard');
+  const [toasts, setToasts] = useState([]);
+
+  function showToast(msg, type='success') {
+    const id = Date.now();
+    setToasts(t=>[...t,{id,msg,type}]);
+    setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),3500);
+  }
+
+  function onAuth(t,u){setToken(t);setUser(u);}
+  function logout(){localStorage.clear();setToken(null);setUser(null);}
+
+  if (!token) return <AuthPage onAuth={onAuth}/>;
+
+  const nav = [
+    {key:'dashboard',icon:'🏠',label:'Dashboard'},
+    {key:'tracker',icon:'🩸',label:'Period Tracker'},
+    {key:'symptoms',icon:'💜',label:'Symptoms'},
+    {key:'pcos',icon:'🧬',label:'PCOS Assessment'},
+    {key:'diet',icon:'🥗',label:'Diet Planner'},
+    {key:'analytics',icon:'📊',label:'Health Analytics'},
+    {key:'reminders',icon:'🔔',label:'Reminders',badge:true},
+  ];
+
+  const renderPage = () => {
+    const props = {token, user, toast:showToast};
+    switch(page) {
+      case 'dashboard': return <Dashboard {...props}/>;
+      case 'tracker':   return <PeriodTracker {...props}/>;
+      case 'symptoms':  return <SymptomTracker {...props}/>;
+      case 'pcos':      return <PCOSAssessment {...props}/>;
+      case 'diet':      return <DietPlanner {...props}/>;
+      case 'analytics': return <HealthAnalytics {...props}/>;
+      case 'reminders': return <Reminders {...props}/>;
+      default: return <Dashboard {...props}/>;
+    }
+  };
+
+  return (
+    <div className="shell">
+      <nav className="sidebar">
+        <div className="sb-header">
+          <div className="sb-brand">
+            <div className="sb-logo">🌸</div>
+            <div>
+              <div className="sb-name">AuraCycle</div>
+              <div className="sb-tagline">Hormonal Health</div>
+            </div>
+          </div>
+        </div>
+        <div className="sb-nav">
+          <div className="sb-section-label">Main</div>
+          {nav.map(n=>(
+            <button key={n.key} className={`sb-item ${page===n.key?'active':''}`} onClick={()=>setPage(n.key)}>
+              <span className="sb-icon">{n.icon}</span>
+              {n.label}
+              {n.badge && <span className="sb-badge">3</span>}
+            </button>
+          ))}
+          <div className="sb-section-label" style={{marginTop:8}}>Account</div>
+          <button className="sb-item" onClick={()=>setPage('dashboard')}>
+            <span className="sb-icon">⚙️</span>Settings
+          </button>
+        </div>
+        <div className="sb-footer">
+          <div className="sb-user" onClick={()=>{}}>
+            <div className="sb-avatar">{user?.name?.[0]||'U'}</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div className="sb-uname">{user?.name}</div>
+              <div className="sb-uemail">{user?.email}</div>
+            </div>
+            <button className="sb-logout" onClick={e=>{e.stopPropagation();logout()}} title="Logout">⏻</button>
+          </div>
+        </div>
+      </nav>
+      <main className="content">
+        <div className="page-body">
+          {renderPage()}
+        </div>
+      </main>
+      <ToastContainer toasts={toasts}/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
